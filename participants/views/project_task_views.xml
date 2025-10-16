@@ -1,0 +1,24 @@
+<odoo>
+    <record id="view_task_form_inherit_participants_list" model="ir.ui.view">
+        <field name="name">project.task.form.participants.list</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="Participants">
+                    <group>
+                        <field name="participant_ids" nolabel="1">
+                            <list string="Participants" editable="bottom" create="1" delete="1">
+                                <field name="contact_id"/>
+                                <field name="start" widget="datetime"/>
+                                <field name="duration" widget="float_time"/>
+                                <field name="end" widget="datetime"/>
+                                <field name="is_presence" widget="boolean"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
