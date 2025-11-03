@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- ========== DEMO TAGS ========== -->
+        <!-- Create sample tags that will be used in records -->
+        <record id="demo_tag_important" model="example.tag">
+            <field name="name">Important</field>
+            <field name="color">1</field>  <!-- Red -->
+        </record>
+
+        <record id="demo_tag_urgent" model="example.tag">
+            <field name="name">Urgent</field>
+            <field name="color">3</field>  <!-- Orange -->
+        </record>
+
+        <record id="demo_tag_completed" model="example.tag">
+            <field name="name">Completed</field>
+            <field name="color">10</field>  <!-- Green -->
+        </record>
+
+        <record id="demo_tag_review" model="example.tag">
+            <field name="name">Under Review</field>
+            <field name="color">5</field>  <!-- Purple -->
+        </record>
+
+        <!-- ========== DEMO RECORDS ========== -->
+        <!-- Demo Record 1: Comprehensive example showcasing all features -->
+        <record id="demo_record_1" model="example.record">
+            <field name="example_name">Example Product Development</field>
+            <field name="example_description">This is a comprehensive demonstration record showing all available field types and features in Odoo. It includes text, numeric, selection, boolean, date/time, relational fields, and more.</field>
+            <field name="example_html_content">&lt;p&gt;&lt;strong&gt;Product Features:&lt;/strong&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Feature 1&lt;/li&gt;&lt;li&gt;Feature 2&lt;/li&gt;&lt;li&gt;Feature 3&lt;/li&gt;&lt;/ul&gt;</field>
+            
+            <!-- Numeric fields -->
+            <field name="example_integer">100</field>
+            <field name="example_float">1500.50</field>
+            <field name="example_percentage">85.50</field>
+            <field name="example_monetary">15000.00</field>
+
+            <!-- Selection and boolean fields -->
+            <field name="example_selection">option_1</field>
+            <field name="example_selection_radio">choice_a</field>
+            <field name="example_boolean_checkbox">True</field>
+            <field name="example_boolean_toggle">True</field>
+
+            <!-- Date and time fields -->
+            <field name="example_date" eval="datetime.date.today()" />
+            <field name="example_datetime" eval="datetime.datetime.now()" />
+            <field name="example_time">8.5</field>
+
+            <!-- Text variations -->
+            <field name="example_email">info@example.com</field>
+            <field name="example_url">https://www.example.com</field>
+            <field name="example_copy_field">This field will be copied on duplicate</field>
+            <field name="example_no_copy_field">This field will NOT be copied on duplicate</field>
+            <field name="tracked_field">Important information being tracked</field>
+
+            <!-- Status -->
+            <field name="state">in_progress</field>
+
+            <!-- Relational fields - using admin user and company -->
+            <field name="example_company" ref="base.main_company" />
+            <field name="example_user" ref="base.user_admin" />
+
+            <!-- Many2Many tags -->
+            <field name="example_tags" eval="[(6, 0, [ref('demo_tag_important'), ref('demo_tag_urgent')])]" />
+        </record>
+
+        <!-- Child line records for Record 1 (One2Many relationship) -->
+        <record id="demo_record_1_line_1" model="example.record.line">
+            <field name="parent_record_id" ref="demo_record_1" />
+            <field name="sequence">10</field>
+            <field name="line_description">Development - Backend API</field>
+            <field name="line_quantity">40.0</field>  <!-- Hours -->
+            <field name="line_unit_price">75.00</field>  <!-- $/hour -->
+        </record>
+
+        <record id="demo_record_1_line_2" model="example.record.line">
+            <field name="parent_record_id" ref="demo_record_1" />
+            <field name="sequence">20</field>
+            <field name="line_description">Frontend Development</field>
+            <field name="line_quantity">30.0</field>
+            <field name="line_unit_price">75.00</field>
+        </record>
+
+        <record id="demo_record_1_line_3" model="example.record.line">
+            <field name="parent_record_id" ref="demo_record_1" />
+            <field name="sequence">30</field>
+            <field name="line_description">Testing &amp; Quality Assurance</field>
+            <field name="line_quantity">20.0</field>
+            <field name="line_unit_price">65.00</field>
+        </record>
+
+        <!-- ========== DEMO RECORD 2 ========== -->
+        <!-- Demo Record 2: Marketing Campaign -->
+        <record id="demo_record_2" model="example.record">
+            <field name="example_name">Marketing Campaign Q4 2024</field>
+            <field name="example_description">Social media and email marketing campaign for Q4 featuring promotional offers and seasonal products.</field>
+            
+            <field name="example_integer">50</field>
+            <field name="example_float">5500.00</field>
+            <field name="example_percentage">65.00</field>
+            <field name="example_monetary">5500.00</field>
+
+            <field name="example_selection">option_2</field>
+            <field name="example_selection_radio">choice_b</field>
+            <field name="example_boolean_checkbox">True</field>
+            <field name="example_boolean_toggle">False</field>
+
+            <field name="example_email">marketing@example.com</field>
+            <field name="example_url">https://campaign.example.com</field>
+            <field name="tracked_field">Campaign Status: Active</field>
+
+            <field name="state">draft</field>
+            <field name="example_company" ref="base.main_company" />
+            <field name="example_user" ref="base.user_admin" />
+            <field name="example_tags" eval="[(6, 0, [ref('demo_tag_review')])]" />
+        </record>
+
+        <!-- Child lines for Record 2 -->
+        <record id="demo_record_2_line_1" model="example.record.line">
+            <field name="parent_record_id" ref="demo_record_2" />
+            <field name="sequence">10</field>
+            <field name="line_description">Email Marketing Setup</field>
+            <field name="line_quantity">15.0</field>
+            <field name="line_unit_price">100.00</field>
+        </record>
+
+        <record id="demo_record_2_line_2" model="example.record.line">
+            <field name="parent_record_id" ref="demo_record_2" />
+            <field name="sequence">20</field>
+            <field name="line_description">Social Media Content Creation</field>
+            <field name="line_quantity">25.0</field>
+            <field name="line_unit_price">80.00</field>
+        </record>
+
+        <!-- ========== DEMO RECORD 3 ========== -->
+        <!-- Demo Record 3: Server Maintenance -->
+        <record id="demo_record_3" model="example.record">
+            <field name="example_name">Infrastructure Maintenance</field>
+            <field name="example_description">Regular server maintenance and infrastructure updates to ensure optimal performance and security.</field>
+
+            <field name="example_integer">10</field>
+            <field name="example_float">800.00</field>
+            <field name="example_percentage">25.00</field>
+            <field name="example_monetary">800.00</field>
+
+            <field name="example_selection">option_3</field>
+            <field name="example_selection_radio">choice_c</field>
+            <field name="example_boolean_checkbox">False</field>
+            <field name="example_boolean_toggle">True</field>
+
+            <field name="example_email">devops@example.com</field>
+            <field name="example_url">https://infrastructure.example.com</field>
+            <field name="tracked_field">Infrastructure: Stable</field>
+
+            <field name="state">done</field>
+            <field name="example_company" ref="base.main_company" />
+            <field name="example_user" ref="base.user_admin" />
+            <field name="example_tags" eval="[(6, 0, [ref('demo_tag_completed')])]" />
+        </record>
+
+        <!-- Child lines for Record 3 -->
+        <record id="demo_record_3_line_1" model="example.record.line">
+            <field name="parent_record_id" ref="demo_record_3" />
+            <field name="sequence">10</field>
+            <field name="line_description">Server Updates &amp; Patches</field>
+            <field name="line_quantity">4.0</field>
+            <field name="line_unit_price">150.00</field>
+        </record>
+
+        <record id="demo_record_3_line_2" model="example.record.line">
+            <field name="parent_record_id" ref="demo_record_3" />
+            <field name="sequence">20</field>
+            <field name="line_description">Database Optimization</field>
+            <field name="line_quantity">3.0</field>
+            <field name="line_unit_price">200.00</field>
+        </record>
+
+        <!-- ========== DEMO RECORD 4 ========== -->
+        <!-- Demo Record 4: Cancelled Project -->
+        <record id="demo_record_4" model="example.record">
+            <field name="example_name">Legacy System Replacement (Cancelled)</field>
+            <field name="example_description">Project to replace the legacy accounting system was cancelled due to budget constraints and shifting priorities.</field>
+
+            <field name="example_integer">0</field>
+            <field name="example_float">0.00</field>
+            <field name="example_percentage">0.00</field>
+            <field name="example_monetary">0.00</field>
+
+            <field name="example_selection">option_1</field>
+            <field name="example_boolean_checkbox">False</field>
+            <field name="example_boolean_toggle">False</field>
+
+            <field name="state">cancelled</field>
+            <field name="example_company" ref="base.main_company" />
+            <field name="example_user" ref="base.user_admin" />
+        </record>
+
+    </data>
+</odoo>

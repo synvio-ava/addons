@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ========== WINDOW ACTIONS ========== -->
+        <!-- Action to open Example Records in list view -->
+        <record id="example_record_action_list" model="ir.actions.act_window">
+            <field name="name">Example Records</field>
+            <field name="res_model">example.record</field>
+            <field name="view_mode">list,form,kanban,pivot,graph,calendar,map,gantt,cohort</field>
+            <field name="view_id" ref="example_record_list_view" />
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create your first Example Record to get started!
+                </p>
+                <p>
+                    This is a comprehensive example module that demonstrates all available
+                    field types, widgets, and Odoo features.
+                </p>
+            </field>
+        </record>
+
+        <!-- Top-level menu item -->
+        <menuitem
+            id="example_menu_root"
+            name="Examples"
+            web_icon="synvio_examples,static/description/icon.png"
+            sequence="100" />
+
+        <!-- Submenu for records -->
+        <menuitem
+            id="example_menu_records"
+            name="Records"
+            parent="example_menu_root"
+            sequence="10" />
+
+        <!-- Menu item to access example records -->
+        <menuitem
+            id="example_menu_records_list"
+            name="All Records"
+            parent="example_menu_records"
+            action="example_record_action_list"
+            sequence="10" />
+
+        <!-- Submenu for line items -->
+        <menuitem
+            id="example_menu_lines"
+            name="Lines"
+            parent="example_menu_root"
+            sequence="20" />
+
+        <!-- Submenu for tags -->
+        <menuitem
+            id="example_menu_tags"
+            name="Tags"
+            parent="example_menu_root"
+            sequence="30" />
+
+        <!-- Action for line records -->
+        <record id="example_line_action_list" model="ir.actions.act_window">
+            <field name="name">Record Lines</field>
+            <field name="res_model">example.record.line</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    No line items found. Create a new one to get started.
+                </p>
+            </field>
+        </record>
+
+        <menuitem
+            id="example_menu_lines_list"
+            name="All Lines"
+            parent="example_menu_lines"
+            action="example_line_action_list"
+            sequence="10" />
+
+        <!-- Action for tags -->
+        <record id="example_tag_action_list" model="ir.actions.act_window">
+            <field name="name">Tags</field>
+            <field name="res_model">example.tag</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    No tags found. Create a new one to get started.
+                </p>
+            </field>
+        </record>
+
+        <menuitem
+            id="example_menu_tags_list"
+            name="All Tags"
+            parent="example_menu_tags"
+            action="example_tag_action_list"
+            sequence="10" />
+
+    </data>
+</odoo>

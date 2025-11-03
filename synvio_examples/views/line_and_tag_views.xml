@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ========== LINE RECORD VIEWS ========== -->
+        
+        <!-- List view for Example Record Line -->
+        <record model="ir.ui.view" id="example_record_line_list_view">
+            <field name="name">Example Record Line List</field>
+            <field name="model">example.record.line</field>
+            <field name="arch" type="xml">
+                <list string="Record Lines" editable="bottom">
+                    <field name="sequence" widget="handle" />
+                    <field name="parent_record_id" />
+                    <field name="line_description" />
+                    <field name="line_quantity" />
+                    <field name="line_unit_price" />
+                    <field name="line_total" sum="Total" />
+                </list>
+            </field>
+        </record>
+
+        <!-- Form view for Example Record Line -->
+        <record model="ir.ui.view" id="example_record_line_form_view">
+            <field name="name">Example Record Line Form</field>
+            <field name="model">example.record.line</field>
+            <field name="arch" type="xml">
+                <form string="Record Line">
+                    <sheet>
+                        <group>
+                            <field name="parent_record_id" required="1" />
+                            <field name="sequence" />
+                            <field name="line_description" />
+                            <field name="line_quantity" />
+                            <field name="line_unit_price" />
+                            <field name="line_total" readonly="1" />
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Search view for Example Record Line -->
+        <record model="ir.ui.view" id="example_record_line_search_view">
+            <field name="name">Example Record Line Search</field>
+            <field name="model">example.record.line</field>
+            <field name="arch" type="xml">
+                <search string="Search Record Lines">
+                    <field name="line_description" />
+                    <field name="parent_record_id" />
+                </search>
+            </field>
+        </record>
+
+        <!-- ========== TAG VIEWS ========== -->
+        
+        <!-- List view for Example Tag -->
+        <record model="ir.ui.view" id="example_tag_list_view">
+            <field name="name">Example Tag List</field>
+            <field name="model">example.tag</field>
+            <field name="arch" type="xml">
+                <list string="Tags">
+                    <field name="name" />
+                    <field name="color" />
+                </list>
+            </field>
+        </record>
+
+        <!-- Form view for Example Tag -->
+        <record model="ir.ui.view" id="example_tag_form_view">
+            <field name="name">Example Tag Form</field>
+            <field name="model">example.tag</field>
+            <field name="arch" type="xml">
+                <form string="Tag">
+                    <sheet>
+                        <group>
+                            <field name="name" />
+                            <field name="color" widget="color" />
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Search view for Example Tag -->
+        <record model="ir.ui.view" id="example_tag_search_view">
+            <field name="name">Example Tag Search</field>
+            <field name="model">example.tag</field>
+            <field name="arch" type="xml">
+                <search string="Search Tags">
+                    <field name="name" />
+                </search>
+            </field>
+        </record>
+
+    </data>
+</odoo>

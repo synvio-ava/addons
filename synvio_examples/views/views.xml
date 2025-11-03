@@ -1,0 +1,1371 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ========== LIST VIEW ========== -->
+        <!-- Display records in a tabular list format -->
+        <record model="ir.ui.view" id="example_record_list_view">
+            <field name="name">Example Record List</field>
+            <field name="model">example.record</field>
+            <field name="arch" type="xml">
+                <list string="Example Records" default_order="sequence, create_date desc" 
+                    multi_edit="1" 
+                    sample="1"
+                    decoration-bf="state == 'done'"
+                    decoration-it="state == 'draft'">
+                    <!-- Handle for drag-and-drop ordering -->
+                    <field name="sequence" widget="handle" />
+                    
+                    <!-- Basic text column -->
+                    <field name="example_name" widget="char" required="1" />
+                    
+                    <!-- Status column with color indicators -->
+                    <field name="state" widget="badge" 
+                        decoration-success="state == 'done'" 
+                        decoration-warning="state == 'in_progress'" 
+                        decoration-danger="state == 'cancelled'"
+                        decoration-muted="state == 'draft'" />
+                    
+                    <!-- Selection with badge -->
+                    <field name="example_selection_badge" widget="badge" 
+                        decoration-info="example_selection_badge == 'draft'"
+                        decoration-success="example_selection_badge == 'done'" />
+                    
+                    <!-- Priority widget -->
+                    <field name="example_priority" widget="priority" />
+                    
+                    <!-- Boolean favorite -->
+                    <field name="example_boolean_favorite" widget="boolean_favorite" nolabel="1" />
+                    
+                    <!-- Numeric columns -->
+                    <field name="example_integer" widget="integer" sum="Total" />
+                    <field name="example_float" widget="float" avg="Average" />
+                    <field name="example_monetary" widget="monetary" sum="Total Amount" />
+                    <field name="currency_id" column_invisible="1" />
+                    
+                    <!-- Relational field with avatar -->
+                    <field name="example_partner" widget="many2one_avatar_user" />
+                    
+                    <!-- Tags -->
+                    <field name="example_tags" widget="many2many_tags" 
+                        options="{'color_field': 'color'}" />
+                    
+                    <!-- Date column -->
+                    <field name="example_date" widget="date" />
+                    
+                    <!-- Line count column -->
+                    <field name="example_total_lines" widget="integer" />
+                    
+                    <!-- Progress bar widget showing percentage -->
+                    <field name="example_progressbar" widget="progressbar" />
+                </list>
+            </field>
+        </record>
+
+        <!-- ========== SEARCH VIEW ========== -->
+        <!-- Filters, groups, and search options -->
+        <record model="ir.ui.view" id="example_record_search_view">
+            <field name="name">Example Record Search</field>
+            <field name="model">example.record</field>
+            <field name="arch" type="xml">
+                <search string="Search Example Records">
+                    <!-- Search fields -->
+                    <field name="example_name" 
+                        string="Name" 
+                        filter_domain="['|', ('example_name', 'ilike', self), ('example_description', 'ilike', self)]" />
+                    <field name="example_company" />
+                    <field name="example_user" />
+                    <field name="example_partner" />
+                    <field name="state" />
+                    <field name="example_tags" 
+                        string="Tags"
+                        filter_domain="[('example_tags', 'in', self)]" />
+                    
+                    <!-- Separators for better organization -->
+                    <separator/>
+                    
+                    <!-- Predefined filters -->
+                    <filter name="filter_draft" 
+                        string="Draft" 
+                        domain="[('state', '=', 'draft')]"
+                        help="Records in draft state" />
+                    <filter name="filter_in_progress" 
+                        string="In Progress" 
+                        domain="[('state', '=', 'in_progress')]"
+                        help="Records currently being processed" />
+                    <filter name="filter_done" 
+                        string="Completed" 
+                        domain="[('state', '=', 'done')]"
+                        help="Completed records" />
+                    <filter name="filter_cancelled" 
+                        string="Cancelled" 
+                        domain="[('state', '=', 'cancelled')]"
+                        help="Cancelled records" />
+                    
+                    <separator/>
+                    
+                    <!-- Boolean filters -->
+                    <filter name="filter_has_lines" 
+                        string="Has Child Records" 
+                        domain="[('example_total_lines', '>', 0)]" />
+                    <filter name="filter_favorite" 
+                        string="Favorites" 
+                        domain="[('example_boolean_favorite', '=', True)]" />
+                    <filter name="filter_high_priority" 
+                        string="High Priority" 
+                        domain="[('example_priority', '>=', '2')]" />
+                    
+                    <separator/>
+                    
+                    <!-- Date filters -->
+                    <filter name="filter_today" 
+                        string="Today" 
+                        domain="[('example_date', '=', context_today().strftime('%Y-%m-%d'))]" />
+                    <filter name="filter_this_week" 
+                        string="This Week" 
+                        domain="[('example_date', '>=', (context_today() - relativedelta(weeks=1)).strftime('%Y-%m-%d'))]" />
+                    <filter name="filter_this_month" 
+                        string="This Month" 
+                        domain="[('example_date', '>=', (context_today() - relativedelta(months=1)).strftime('%Y-%m-%d'))]" />
+                    <filter name="filter_this_year" 
+                        string="This Year" 
+                        domain="[('example_date', '>=', (context_today() - relativedelta(years=1)).strftime('%Y-%m-%d'))]" />
+                    
+                    <separator/>
+                    
+                    <!-- Numeric range filters -->
+                    <filter name="filter_high_value" 
+                        string="High Value (>1000)" 
+                        domain="[('example_float', '>', 1000)]" />
+                    <filter name="filter_low_value" 
+                        string="Low Value (&lt;100)" 
+                        domain="[('example_float', '&lt;', 100)]" />
+                    <filter name="filter_high_progress" 
+                        string="Almost Complete (>80%)" 
+                        domain="[('example_progressbar', '>', 80)]" />
+                    
+                    <separator/>
+                    
+                    <!-- My records filter -->
+                    <filter name="filter_my_records" 
+                        string="My Records" 
+                        domain="[('example_user', '=', uid)]"
+                        help="Records assigned to me" />
+                    <filter name="filter_my_company" 
+                        string="My Company" 
+                        domain="[('example_company', '=', context.get('allowed_company_ids', [False])[0])]"
+                        help="Records of my company" />
+                    
+                    <separator/>
+                    
+                    <!-- Archive filter -->
+                    <filter name="filter_inactive" 
+                        string="Archived" 
+                        domain="[('active', '=', False)]" />
+                    
+                    <separator/>
+                    
+                    <!-- Group by options -->
+                    <group>
+                        <filter name="group_state" 
+                            string="Status" 
+                            context="{'group_by': 'state'}"
+                            help="Group records by status" />
+                        <filter name="group_company" 
+                            string="Company" 
+                            context="{'group_by': 'example_company'}"
+                            help="Group by company" />
+                        <filter name="group_user" 
+                            string="Assigned User" 
+                            context="{'group_by': 'example_user'}"
+                            help="Group by assigned user" />
+                        <filter name="group_priority" 
+                            string="Priority" 
+                            context="{'group_by': 'example_priority'}"
+                            help="Group by priority level" />
+                        <filter name="group_selection" 
+                            string="Selection Field" 
+                            context="{'group_by': 'example_selection'}" />
+                        
+                        <separator/>
+                        
+                        <!-- Date grouping -->
+                        <filter name="group_date_day" 
+                            string="Date: Day" 
+                            context="{'group_by': 'example_date:day'}" />
+                        <filter name="group_date_week" 
+                            string="Date: Week" 
+                            context="{'group_by': 'example_date:week'}" />
+                        <filter name="group_date_month" 
+                            string="Date: Month" 
+                            context="{'group_by': 'example_date:month'}" />
+                        <filter name="group_date_year" 
+                            string="Date: Year" 
+                            context="{'group_by': 'example_date:year'}" />
+                        
+                        <separator/>
+                        
+                        <filter name="group_datetime_day" 
+                            string="DateTime: Day" 
+                            context="{'group_by': 'example_datetime:day'}" />
+                        <filter name="group_datetime_week" 
+                            string="DateTime: Week" 
+                            context="{'group_by': 'example_datetime:week'}" />
+                        <filter name="group_datetime_month" 
+                            string="DateTime: Month" 
+                            context="{'group_by': 'example_datetime:month'}" />
+                    </group>
+                    
+                    <!-- Search panel for advanced filtering -->
+                    <searchpanel>
+                        <field name="state" 
+                            icon="fa-tasks" 
+                            select="multi" 
+                            enable_counters="1" />
+                        <field name="example_company" 
+                            icon="fa-building" 
+                            select="multi" 
+                            enable_counters="1" />
+                        <field name="example_priority" 
+                            icon="fa-star" 
+                            select="multi" 
+                            enable_counters="1" />
+                        <field name="example_tags" 
+                            icon="fa-tags" 
+                            select="multi" 
+                            enable_counters="1" 
+                            color_field="color" />
+                    </searchpanel>
+                </search>
+            </field>
+        </record>
+       
+
+        <!-- ========== FORM VIEW ========== -->
+        <!-- Detailed view with all field types and widgets -->
+        <record model="ir.ui.view" id="example_record_form_view">
+            <field name="name">Example Record Form</field>
+            <field name="model">example.record</field>
+            <field name="arch" type="xml">
+                <form string="Example Record" class="o_form_example_record">
+                    <!-- Ribbon widget for special notifications -->
+                    <widget name="web_ribbon" title="example_ribbon" bg_color="text-bg-danger" 
+                        invisible="not example_ribbon"/>
+                    
+                    <!-- Header section with status and buttons -->
+                    <header>
+                        <!-- Workflow action buttons -->
+                        <button name="action_start_progress" type="object" 
+                            string="Start Progress" 
+                            class="oe_highlight" 
+                            invisible="state != 'draft'"
+                            data-hotkey="q" />
+                        
+                        <button name="action_mark_complete" type="object" 
+                            string="Mark Complete" 
+                            class="oe_highlight" 
+                            invisible="state != 'in_progress'"
+                            confirm="Are you sure you want to mark this record as complete?"
+                            data-hotkey="w" />
+                        
+                        <button name="action_set_draft" type="object" 
+                            string="Reset to Draft" 
+                            invisible="state == 'draft'"
+                            data-hotkey="shift+d" />
+                        
+                        <button name="action_cancel" type="object" 
+                            string="Cancel" 
+                            invisible="state == 'cancelled'"
+                            confirm="Are you sure you want to cancel this record?"
+                            data-hotkey="x" />
+                        
+                        <button name="action_duplicate_record" type="object" 
+                            string="Duplicate" 
+                            icon="fa-files-o"
+                            data-hotkey="shift+c" />
+                        
+                        <!-- Status field shown in header -->
+                        <field name="state" widget="statusbar" 
+                            options="{'clickable': true, 'fold_field': 'fold'}" 
+                            statusbar_visible="draft,in_progress,done" />
+                    </header>
+
+                    <!-- Main content area -->
+                    <sheet>
+                        <!-- Widget section - KPI boxes at top -->
+                        <div class="oe_button_box" name="button_box">
+                            <!-- Stat button showing total lines -->
+                            <button class="oe_stat_button" type="object" name="action_open_related_company" 
+                                icon="fa-building" invisible="not example_company">
+                                <field name="example_total_lines" widget="statinfo" 
+                                    string="Child Records" />
+                            </button>
+                            
+                            <!-- Stat button with computed value -->
+                            <button class="oe_stat_button" type="action" icon="fa-bar-chart">
+                                <field name="example_statinfo" widget="statinfo" 
+                                    string="Total Value" />
+                            </button>
+                            
+                            <!-- Boolean favorite as button -->
+                            <button class="oe_stat_button" type="object" name="action_toggle_checkbox"
+                                icon="fa-star-o">
+                                <field name="example_boolean_favorite" widget="boolean_favorite" 
+                                    nolabel="1" />
+                            </button>
+                        </div>
+                        
+                        <!-- Image and title section -->
+                        <div class="oe_title">
+                            <div class="o_row">
+                                <!-- Avatar image on the left -->
+                                <field name="example_image" widget="image" 
+                                    class="oe_avatar" 
+                                    options="{'preview_image': 'example_image', 'size': [100, 100], 'zoom': true, 'zoom_delay': 1000}" />
+                                
+                                <div class="oe_title_text">
+                                    <label for="example_name" class="oe_edit_only" />
+                                    <h1>
+                                        <field name="example_name" 
+                                            placeholder="Enter record name..." 
+                                            required="1"
+                                            class="oe_inline" />
+                                    </h1>
+                                    
+                                    <!-- Priority stars under the title -->
+                                    <div>
+                                        <field name="example_priority" widget="priority" />
+                                        <field name="example_kanban_state" widget="state_selection" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notification banners -->
+                        <div class="alert alert-success" role="alert" invisible="state != 'done'">
+                            <i class="fa fa-check-circle" title="Completed"/> <strong>Completed:</strong> This record has been successfully processed.
+                        </div>
+                        
+                        <div class="alert alert-info" role="alert" invisible="state != 'in_progress'">
+                            <i class="fa fa-spinner fa-spin" title="In Progress"/> <strong>In Progress:</strong> This record is currently being processed.
+                        </div>
+                        
+                        <div class="alert alert-warning" role="alert" invisible="state != 'draft'">
+                            <i class="fa fa-pencil" title="Draft"/> <strong>Draft:</strong> This record is in draft mode.
+                        </div>
+                        
+                        <div class="alert alert-danger" role="alert" invisible="state != 'cancelled'">
+                            <i class="fa fa-ban" title="Cancelled"/> <strong>Cancelled:</strong> This record has been cancelled.
+                        </div>
+
+                        <!-- Main tabs for organizing content -->
+                        <notebook>
+                            <!-- ==================== TAB 1: BASIC INPUT FIELDS ==================== -->
+                            <page string="📝 Basic Input" name="page_basic_input">
+                                <group>
+                                    <group string="Single Line Text (Char Fields)">
+                                        <label for="example_name" string="Simple Text Input"/>
+                                        <div>
+                                            <field name="example_name" widget="char" 
+                                                placeholder="Type text here..." 
+                                                class="oe_inline"
+                                                options="{'always_reload': true}" />
+                                            <p class="text-muted">→ Basic char widget for short text</p>
+                                        </div>
+                                        
+                                        <label for="example_char_emojis" string="Text with Emojis"/>
+                                        <div>
+                                            <field name="example_char_emojis" widget="char_emojis" 
+                                                placeholder="Click emoji button → 😊 🎉 ✨" 
+                                                class="oe_inline" />
+                                            <p class="text-muted">→ Includes emoji picker button</p>
+                                        </div>
+                                        
+                                        <label for="example_email" string="Email Address"/>
+                                        <div>
+                                            <field name="example_email" widget="email" 
+                                                placeholder="user@example.com" 
+                                                class="oe_inline"
+                                                options="{'validate_email': true}" />
+                                            <p class="text-muted">→ Email validation + mailto link</p>
+                                        </div>
+                                        
+                                        <label for="example_phone" string="Phone Number"/>
+                                        <div>
+                                            <field name="example_phone" widget="phone" 
+                                                placeholder="+1 (555) 123-4567" 
+                                                class="oe_inline"
+                                                options="{'enable_sms': true}" />
+                                            <p class="text-muted">→ Click-to-call functionality</p>
+                                        </div>
+                                        
+                                        <label for="example_url" string="Website URL"/>
+                                        <div>
+                                            <field name="example_url" widget="url" 
+                                                placeholder="https://www.example.com" 
+                                                class="oe_inline"
+                                                options="{'website_path': true}" />
+                                            <p class="text-muted">→ Clickable link with validation</p>
+                                        </div>
+                                    </group>
+
+                                    <group string="Multi-Line Text (Text Fields)">
+                                        <label for="example_description" string="Simple Text Area"/>
+                                        <div>
+                                            <field name="example_description" widget="text" 
+                                                placeholder="Enter multiple lines of text...&#10;Line 2...&#10;Line 3..." />
+                                            <p class="text-muted">→ Multiline plain text input</p>
+                                        </div>
+                                        
+                                        <label for="example_text_emojis" string="Text Area with Emojis"/>
+                                        <div>
+                                            <field name="example_text_emojis" widget="text_emojis" 
+                                                placeholder="Multiline text with emoji picker 🎯" />
+                                            <p class="text-muted">→ Multiline + emoji support</p>
+                                        </div>
+                                        
+                                        <label for="example_text_sms" string="SMS Message"/>
+                                        <div>
+                                            <field name="example_text_sms" widget="sms_widget" 
+                                                placeholder="SMS message with character counter" />
+                                            <p class="text-muted">→ Shows character count for SMS</p>
+                                        </div>
+                                    </group>
+                                </group>
+                                
+                                <separator string="Advanced Text Widgets"/>
+                                
+                                <group>
+                                    <group string="Rich Text &amp; Code">
+                                        <label for="example_html_content" string="Rich Text Editor (HTML)"/>
+                                        <div colspan="2">
+                                            <field name="example_html_content" widget="html" 
+                                                options="{'style-inline': true, 'resizable': true, 'collaborative': true}" 
+                                                placeholder="Type here to use formatting toolbar (bold, italic, lists, etc.)" />
+                                            <p class="text-muted">→ WYSIWYG editor with formatting toolbar</p>
+                                        </div>
+                                        
+                                        <label for="example_ace_editor" string="Code Editor"/>
+                                        <div colspan="2">
+                                            <field name="example_ace_editor" widget="ace" 
+                                                options="{'mode': 'python'}" 
+                                                placeholder="# Python code here&#10;def hello():&#10;    print('Hello, World!')" />
+                                            <p class="text-muted">→ Syntax highlighting for code</p>
+                                        </div>
+                                    </group>
+
+                                    <group string="Special Text Widgets">
+                                        <label for="example_badge" string="Badge Display"/>
+                                        <div>
+                                            <field name="example_badge" widget="badge" />
+                                            <p class="text-muted">→ Shows text as colored badge</p>
+                                        </div>
+                                        
+                                        <label for="example_copy_clipboard" string="Copy to Clipboard"/>
+                                        <div>
+                                            <field name="example_copy_clipboard" widget="CopyClipboardChar" />
+                                            <p class="text-muted">→ Click icon to copy value</p>
+                                        </div>
+                                        
+                                        <label for="example_copy_url_clipboard" string="Copy URL"/>
+                                        <div>
+                                            <field name="example_copy_url_clipboard" widget="CopyClipboardURL" />
+                                            <p class="text-muted">→ Copy URL with one click</p>
+                                        </div>
+                                        
+                                        <label for="example_label" string="Label Widget"/>
+                                        <div>
+                                            <field name="example_label" widget="label" />
+                                            <p class="text-muted">→ Display-only text</p>
+                                        </div>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- ==================== TAB 2: NUMBERS & CALCULATIONS ==================== -->
+                            <page string="🔢 Numbers" name="page_numeric_fields">
+                                <group>
+                                    <group string="Basic Number Input">
+                                        <label for="example_integer" string="Integer (Whole Numbers)"/>
+                                        <div>
+                                            <field name="example_integer" widget="integer" 
+                                                options="{'type': 'number', 'step': 1}" 
+                                                class="oe_inline" />
+                                            <p class="text-muted">→ Whole numbers only (1, 2, 3...)</p>
+                                        </div>
+                                        
+                                        <label for="example_float" string="Float (Decimals)"/>
+                                        <div>
+                                            <field name="example_float" widget="float" 
+                                                options="{'digits': [12, 2]}" 
+                                                class="oe_inline" />
+                                            <p class="text-muted">→ Decimal numbers (1.25, 99.99...)</p>
+                                        </div>
+                                        
+                                        <label for="example_monetary" string="Money (Currency)"/>
+                                        <div>
+                                            <field name="currency_id" invisible="1" />
+                                            <field name="example_monetary" widget="monetary" 
+                                                options="{'currency_field': 'currency_id', 'field_digits': true}" 
+                                                class="oe_inline" />
+                                            <p class="text-muted">→ Automatically formats with currency symbol</p>
+                                        </div>
+                                        
+                                        <label for="example_percentage" string="Percentage"/>
+                                        <div>
+                                            <field name="example_percentage" widget="percentage" 
+                                                options="{'precision': 2}" 
+                                                class="oe_inline" />
+                                            <p class="text-muted">→ Shows % symbol (0-100)</p>
+                                        </div>
+                                    </group>
+
+                                    <group string="Visual Number Widgets">
+                                        <label for="example_percentpie" string="Percent Pie Chart"/>
+                                        <div>
+                                            <field name="example_percentpie" widget="percentpie" 
+                                                options="{'color': '#3498db'}" />
+                                            <p class="text-muted">→ Percentage as pie chart visual</p>
+                                        </div>
+                                        
+                                        <label for="example_progressbar" string="Progress Bar"/>
+                                        <div>
+                                            <field name="example_progressbar" widget="progressbar" 
+                                                options="{'current_value': 'example_progressbar', 'max_value': 100, 'editable': true, 'title': 'Progress'}" />
+                                            <p class="text-muted">→ Shows completion as bar (0-100%)</p>
+                                        </div>
+                                        
+                                        <label for="example_statinfo" string="Stat Info (KPI Box)"/>
+                                        <div>
+                                            <field name="example_statinfo" widget="statinfo" 
+                                                options="{'label_field': 'example_name'}" />
+                                            <p class="text-muted">→ Large number display for dashboards</p>
+                                        </div>
+                                        
+                                        <label for="example_handle" string="Drag Handle (Ordering)"/>
+                                        <div>
+                                            <field name="example_handle" widget="handle" />
+                                            <p class="text-muted">→ Used for manual list ordering (drag and drop)</p>
+                                        </div>
+                                    </group>
+                                </group>
+                                
+                                <separator string="Computed and Related Numbers"/>
+                                
+                                <group>
+                                    <group string="Calculated Values">
+                                        <label for="example_total_lines" string="Count of Child Records"/>
+                                        <div>
+                                            <field name="example_total_lines" readonly="1" />
+                                            <p class="text-muted">→ Automatically counts related line items</p>
+                                        </div>
+                                    </group>
+                                    
+                                    <group string="Tips">
+                                        <div class="alert alert-info" role="status" colspan="2">
+                                            <strong>💡 Number Widget Tips:</strong>
+                                            <ul class="mb-0">
+                                                <li><strong>integer:</strong> For counts, IDs, quantities</li>
+                                                <li><strong>float:</strong> For prices, measurements, ratings</li>
+                                                <li><strong>monetary:</strong> Always use for money (auto-formats currency)</li>
+                                                <li><strong>percentage:</strong> For ratios, completion rates</li>
+                                                <li><strong>progressbar:</strong> Visual feedback for completion</li>
+                                                <li><strong>percentpie:</strong> Quick visual percentage check</li>
+                                            </ul>
+                                        </div>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- ==================== TAB 3: SELECTIONS & TOGGLES ==================== -->
+                            <page string="☑️ Selections" name="page_selections">
+                                <group>
+                                    <group string="Dropdown Selections">
+                                        <label for="example_selection" string="Standard Dropdown"/>
+                                        <div>
+                                            <field name="example_selection" widget="selection" />
+                                            <p class="text-muted">→ Classic dropdown menu</p>
+                                        </div>
+                                        
+                                        <label for="example_selection_badge" string="Badge Selection"/>
+                                        <div>
+                                            <field name="example_selection_badge" widget="selection_badge" 
+                                                options="{'autohide': false}" />
+                                            <p class="text-muted">→ Shows selection as colored badge</p>
+                                        </div>
+                                        
+                                        <label for="example_label_selection" string="Label Selection"/>
+                                        <div>
+                                            <field name="example_label_selection" widget="label_selection" />
+                                            <p class="text-muted">→ Label-style selection display</p>
+                                        </div>
+                                        
+                                        <label for="example_selection_radio" string="Radio Buttons"/>
+                                        <div>
+                                            <field name="example_selection_radio" widget="radio" 
+                                                options="{'horizontal': false}" />
+                                            <p class="text-muted">→ Radio button selection (vertical or horizontal)</p>
+                                        </div>
+                                    </group>
+
+                                    <group string="Boolean (True/False) Widgets">
+                                        <label for="example_boolean_checkbox" string="Standard Checkbox"/>
+                                        <div>
+                                            <field name="example_boolean_checkbox" widget="boolean" />
+                                            <p class="text-muted">→ Traditional checkbox</p>
+                                        </div>
+                                        
+                                        <label for="example_boolean_toggle" string="Toggle Switch"/>
+                                        <div>
+                                            <field name="example_boolean_toggle" widget="boolean_toggle" 
+                                                options="{'terminology': {'string_true': 'ON', 'string_false': 'OFF'}}" />
+                                            <p class="text-muted">→ Modern toggle switch (ON/OFF)</p>
+                                        </div>
+                                        
+                                        <label for="example_boolean_favorite" string="Favorite Star"/>
+                                        <div>
+                                            <field name="example_boolean_favorite" widget="boolean_favorite" 
+                                                nolabel="1" />
+                                            <p class="text-muted">→ Star icon for favorites</p>
+                                        </div>
+                                        
+                                        <label for="example_boolean_icon" string="Boolean Icon"/>
+                                        <div>
+                                            <field name="example_boolean_icon" widget="boolean_icon" />
+                                            <p class="text-muted">→ Checkmark/X icon display</p>
+                                        </div>
+                                        
+                                        <label for="example_upgrade_boolean" string="Upgrade Boolean"/>
+                                        <div>
+                                            <field name="example_upgrade_boolean" widget="upgrade_boolean" />
+                                            <p class="text-muted">→ Upgrade/premium feature indicator</p>
+                                        </div>
+                                    </group>
+                                </group>
+                                
+                                <separator string="Special Selection Widgets"/>
+                                
+                                <group>
+                                    <group string="Visual Selection Indicators">
+                                        <label for="example_priority" string="Priority (Star Rating)"/>
+                                        <div>
+                                            <field name="example_priority" widget="priority" 
+                                                options="{'allow_half': false}" />
+                                            <p class="text-muted">→ 0-3 stars for priority levels</p>
+                                        </div>
+                                        
+                                        <label for="example_kanban_state" string="Traffic Light Status"/>
+                                        <div>
+                                            <field name="example_kanban_state" widget="state_selection" 
+                                                options="{'autohide': false}" />
+                                            <p class="text-muted">→ Traffic light colors (grey/green/red)</p>
+                                        </div>
+                                        
+                                        <label for="state" string="Statusbar (Workflow)"/>
+                                        <div>
+                                            <field name="state" widget="statusbar" 
+                                                options="{'clickable': false}" 
+                                                readonly="1" />
+                                            <p class="text-muted">→ Shows workflow progression (use in header for clickable)</p>
+                                        </div>
+                                    </group>
+                                    
+                                    <group string="Tips">
+                                        <div class="alert alert-info" role="status" colspan="2">
+                                            <strong>💡 Selection Widget Tips:</strong>
+                                            <ul class="mb-0">
+                                                <li><strong>selection:</strong> Use for 3-10 options</li>
+                                                <li><strong>radio:</strong> Best for 2-5 options that need to be visible</li>
+                                                <li><strong>selection_badge:</strong> Great for status fields</li>
+                                                <li><strong>priority:</strong> Perfect for task importance (0-3 stars)</li>
+                                                <li><strong>boolean_toggle:</strong> Modern alternative to checkbox</li>
+                                                <li><strong>statusbar:</strong> Use in header for workflow states</li>
+                                            </ul>
+                                        </div>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- ==================== TAB 4: DATES & TIME ==================== -->
+                            <page string="📅 Dates" name="page_date_time">
+                                <group>
+                                    <group string="Date Input Widgets">
+                                        <label for="example_date" string="Date"/>
+                                        <div>
+                                            <field name="example_date" widget="date" />
+                                            <p class="text-muted">→ Date picker (calendar popup)</p>
+                                        </div>
+                                        
+                                        <label for="example_datetime" string="Date &amp; Time"/>
+                                        <div>
+                                            <field name="example_datetime" widget="datetime" />
+                                            <p class="text-muted">→ Date + time picker with timezone support</p>
+                                        </div>
+                                        
+                                        <label for="example_date_start" string="Date Range"/>
+                                        <div>
+                                            <field name="example_date_start" widget="daterange" 
+                                                options="{'related_end_date': 'example_date_end'}" />
+                                            <p class="text-muted">→ Select start and end dates</p>
+                                        </div>
+                                    </group>
+
+                                    <group string="Time Duration Widgets">
+                                        <label for="example_time" string="Time Duration (Float)"/>
+                                        <div>
+                                            <field name="example_time" widget="float_time" />
+                                            <p class="text-muted">→ Hours:Minutes format (e.g., 2:30 = 2.5 hours)</p>
+                                        </div>
+                                        
+                                        <label for="example_date_end" string="Remaining Days"/>
+                                        <div>
+                                            <field name="example_date_end" widget="remaining_days" />
+                                            <p class="text-muted">→ Shows days until/since date</p>
+                                        </div>
+                                    </group>
+                                </group>
+                                
+                                <separator string="Date Display Examples"/>
+                                
+                                <group>
+                                    <group string="Read-only Date Displays">
+                                        <label for="example_date" string="Relative Date"/>
+                                        <div>
+                                            <field name="example_date" widget="relative" readonly="1" />
+                                            <p class="text-muted">→ Shows "3 days ago", "in 5 days", etc.</p>
+                                        </div>
+                                    </group>
+                                    
+                                    <group string="Tips">
+                                        <div class="alert alert-info" role="status" colspan="2">
+                                            <strong>💡 Date Widget Tips:</strong>
+                                            <ul class="mb-0">
+                                                <li><strong>date:</strong> For birthdays, deadlines, events</li>
+                                                <li><strong>datetime:</strong> For timestamps, appointments</li>
+                                                <li><strong>float_time:</strong> For duration tracking (work hours)</li>
+                                                <li><strong>remaining_days:</strong> Great for deadlines, expiration dates</li>
+                                                <li><strong>daterange:</strong> For booking periods, validity ranges</li>
+                                            </ul>
+                                        </div>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- ==================== TAB 5: RELATIONSHIPS ==================== -->
+                            <page string="🔗 Relationships" name="page_relationships">
+                                <group>
+                                    <group string="Many2One (Link to Single Record)">
+                                        <label for="example_partner" string="Standard Many2One"/>
+                                        <div>
+                                            <field name="example_partner" widget="many2one" />
+                                            <p class="text-muted">→ Select one related record from dropdown</p>
+                                        </div>
+                                        
+                                        <label for="example_user" string="Many2One with Avatar"/>
+                                        <div>
+                                            <field name="example_user" widget="many2one_avatar_user" />
+                                            <p class="text-muted">→ Shows user avatar + name</p>
+                                        </div>
+                                        
+                                        <label for="example_company" string="Many2One (Company)"/>
+                                        <div>
+                                            <field name="example_company" widget="many2one_avatar" />
+                                            <p class="text-muted">→ Link to company with logo</p>
+                                        </div>
+                                    </group>
+
+                                    <group string="Many2Many (Link to Multiple Records)">
+                                        <label for="example_tags" string="Tags (Many2Many)"/>
+                                        <div>
+                                            <field name="example_tags" widget="many2many_tags" 
+                                                options="{'color_field': 'color', 'no_create_edit': false}" />
+                                            <p class="text-muted">→ Colored tag badges (create inline)</p>
+                                        </div>
+                                        
+                                        <label for="example_categories" string="Checkboxes (Many2Many)"/>
+                                        <div>
+                                            <field name="example_categories" widget="many2many_checkboxes" />
+                                            <p class="text-muted">→ Select multiple via checkboxes</p>
+                                        </div>
+                                        
+                                        <label for="example_users" string="Users (Many2Many Avatars)"/>
+                                        <div>
+                                            <field name="example_users" widget="many2many_avatar_user" />
+                                            <p class="text-muted">→ Team members with avatars</p>
+                                        </div>
+                                        
+                                        <label for="example_attachment" string="Attachments"/>
+                                        <div>
+                                            <field name="example_attachment" widget="many2many_binary" />
+                                            <p class="text-muted">→ Upload multiple files</p>
+                                        </div>
+                                    </group>
+                                </group>
+                                
+                                <separator string="One2Many (Child Records)"/>
+                                
+                                <group>
+                                    <group string="Line Items / Child Records" colspan="4">
+                                        <field name="example_lines" widget="one2many" nolabel="1" colspan="4">
+                                            <list editable="bottom">
+                                                <field name="sequence" widget="handle" />
+                                                <field name="line_description" />
+                                                <field name="line_quantity" />
+                                                <field name="line_unit_price" />
+                                                <field name="line_total" readonly="1" sum="Total" />
+                                            </list>
+                                        </field>
+                                        <p class="text-muted" colspan="4">→ Add/edit child records inline (like invoice lines)</p>
+                                    </group>
+                                </group>
+                                
+                                <separator string="Special Relationship Widgets"/>
+                                
+                                <group>
+                                    <group string="Advanced">
+                                        <label for="example_reference" string="Reference Field"/>
+                                        <div>
+                                            <field name="example_reference" widget="reference" />
+                                            <p class="text-muted">→ Link to ANY model type (dynamic)</p>
+                                        </div>
+                                    </group>
+                                    
+                                    <group string="Tips">
+                                        <div class="alert alert-info" role="status" colspan="2">
+                                            <strong>💡 Relationship Tips:</strong>
+                                            <ul class="mb-0">
+                                                <li><strong>many2one:</strong> "This record belongs to ONE other record"</li>
+                                                <li><strong>one2many:</strong> "This record has MANY child records"</li>
+                                                <li><strong>many2many:</strong> "This record links to MULTIPLE records"</li>
+                                                <li><strong>many2many_tags:</strong> Perfect for categories, labels</li>
+                                                <li><strong>one2many:</strong> Great for invoice lines, task subtasks</li>
+                                            </ul>
+                                        </div>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- ==================== TAB 6: FILES & IMAGES ==================== -->
+                            <page string="📁 Files" name="page_files">
+                                <group>
+                                    <group string="Image Widgets">
+                                        <label for="example_image" string="Standard Image"/>
+                                        <div>
+                                            <field name="example_image" widget="image" 
+                                                options="{'preview_image': 'example_image', 'size': [200, 200]}" />
+                                            <p class="text-muted">→ Upload/display images with preview</p>
+                                        </div>
+                                        
+                                        <label for="example_contact_image" string="Contact/Avatar Image"/>
+                                        <div>
+                                            <field name="example_contact_image" widget="contact_image" 
+                                                options="{'size': [100, 100]}" />
+                                            <p class="text-muted">→ Optimized for contact photos</p>
+                                        </div>
+                                        
+                                        <label for="example_image_url" string="Image from URL"/>
+                                        <div>
+                                            <field name="example_image_url" widget="image_url" 
+                                                placeholder="https://example.com/image.png" />
+                                            <p class="text-muted">→ Display image from external URL</p>
+                                        </div>
+                                    </group>
+
+                                    <group string="File Upload Widgets">
+                                        <label for="example_binary_file" string="File Upload"/>
+                                        <div>
+                                            <field name="example_binary_file" widget="binary" />
+                                            <p class="text-muted">→ Upload any file type (download link)</p>
+                                        </div>
+                                        
+                                        <label for="example_pdf_viewer" string="PDF Viewer"/>
+                                        <div colspan="2">
+                                            <field name="example_pdf_viewer" widget="pdf_viewer" />
+                                            <p class="text-muted">→ View PDF inline without downloading</p>
+                                        </div>
+                                        
+                                        <label for="example_signature" string="Digital Signature"/>
+                                        <div>
+                                            <field name="example_signature" widget="signature" />
+                                            <p class="text-muted">→ Draw/capture signature with mouse/touch</p>
+                                        </div>
+                                    </group>
+                                </group>
+                                
+                                <separator string="Special Widgets"/>
+                                
+                                <group>
+                                    <group string="Other File Widgets">
+                                        <label for="example_color_picker" string="Color Picker"/>
+                                        <div>
+                                            <field name="example_color_picker" widget="color" />
+                                            <p class="text-muted">→ Visual color selection palette</p>
+                                        </div>
+                                        
+                                        <label for="example_image_preview" string="Image with Preview"/>
+                                        <div>
+                                            <field name="example_image_preview" widget="image" 
+                                                options="{'zoom': true, 'zoom_delay': 1000}" />
+                                            <p class="text-muted">→ Image with hover zoom</p>
+                                        </div>
+                                    </group>
+                                    
+                                    <group string="Tips">
+                                        <div class="alert alert-info" role="status" colspan="2">
+                                            <strong>💡 File Widget Tips:</strong>
+                                            <ul class="mb-0">
+                                                <li><strong>image:</strong> For photos, logos, product images</li>
+                                                <li><strong>binary:</strong> For any file type (PDFs, docs, etc.)</li>
+                                                <li><strong>pdf_viewer:</strong> Show PDFs without download</li>
+                                                <li><strong>signature:</strong> For contracts, approvals</li>
+                                                <li><strong>color:</strong> For themes, categories, tags</li>
+                                            </ul>
+                                        </div>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- ==================== TAB 7: SPECIAL WIDGETS ==================== -->
+                            <page string="⚙️ Special" name="page_special">
+                                <group>
+                                    <group string="Domain and Reference">
+                                        <label for="example_domain" string="Domain Builder"/>
+                                        <div colspan="2">
+                                            <field name="example_domain" widget="domain" 
+                                                options="{'model': 'res.partner'}" />
+                                            <p class="text-muted">→ Visual filter/domain builder</p>
+                                        </div>
+                                        
+                                        <label for="example_field_selector" string="Field Selector"/>
+                                        <div>
+                                            <field name="example_field_selector" widget="field_selector" 
+                                                options="{'model': 'res.partner', 'filter_domain': []}" />
+                                            <p class="text-muted">→ Select fields from a model</p>
+                                        </div>
+                                    </group>
+
+                                    <group string="Embedded Content">
+                                        <label for="example_iframe" string="IFrame Embed"/>
+                                        <div colspan="2">
+                                            <field name="example_iframe" widget="iframe" 
+                                                placeholder="https://example.com" />
+                                            <p class="text-muted">→ Embed external website/content</p>
+                                        </div>
+                                        
+                                        <label for="example_google_slide" string="Google Slides"/>
+                                        <div colspan="2">
+                                            <field name="example_google_slide" widget="google_slide_viewer" 
+                                                placeholder="Paste Google Slides URL" />
+                                            <p class="text-muted">→ Embed Google Slide presentation</p>
+                                        </div>
+                                    </group>
+                                </group>
+                                
+                                <separator string="Computed and Display Fields"/>
+                                
+                                <group>
+                                    <group string="Read-Only Display Fields">
+                                        <label for="example_total_lines" string="Line Count (Computed)"/>
+                                        <div>
+                                            <field name="example_total_lines" readonly="1" />
+                                            <p class="text-muted">→ Auto-calculated from related records</p>
+                                        </div>
+                                        
+                                        <label for="example_statinfo" string="Stat Value (Computed)"/>
+                                        <div>
+                                            <field name="example_statinfo" readonly="1" />
+                                            <p class="text-muted">→ Computed from integer + float</p>
+                                        </div>
+                                        
+                                        <label for="display_name" string="Display Name"/>
+                                        <div>
+                                            <field name="display_name" readonly="1" />
+                                            <p class="text-muted">→ Auto-generated display name</p>
+                                        </div>
+                                    </group>
+                                    
+                                    <group string="Other Special Fields">
+                                        <label for="example_ribbon" string="Ribbon Text"/>
+                                        <div>
+                                            <field name="example_ribbon" placeholder="Enter ribbon text" />
+                                            <p class="text-muted">→ Text shown in header ribbon (use web_ribbon widget in header)</p>
+                                        </div>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- ==================== TAB 8: NOTIFICATIONS ==================== -->
+                            <page string="🔔 Notifications" name="page_notifications">
+                                <group>
+                                    <group string="Basic Notification Types">
+                                        <div colspan="2">
+                                            <p class="text-muted">
+                                                Click the buttons below to see different notification types.
+                                                Odoo supports success, info, warning, and danger notifications.
+                                            </p>
+                                        </div>
+                                        
+                                        <button name="action_set_draft" type="object" 
+                                            string="✅ Success Notification" 
+                                            class="btn btn-success"
+                                            help="Shows a green success notification" />
+                                        
+                                        <button name="action_start_progress" type="object" 
+                                            string="ℹ️ Info Notification" 
+                                            class="btn btn-info"
+                                            help="Shows a blue information notification" />
+                                        
+                                        <button name="action_cancel" type="object" 
+                                            string="⚠️ Warning Notification" 
+                                            class="btn btn-warning"
+                                            help="Shows an orange warning notification" />
+                                        
+                                        <button name="action_mark_complete" type="object" 
+                                            string="❌ Danger Notification" 
+                                            class="btn btn-danger"
+                                            help="Shows a red error notification (try without description)" />
+                                    </group>
+                                    
+                                    <group string="Advanced Notifications">
+                                        <div colspan="2">
+                                            <p class="text-muted">
+                                                Advanced notification features including sticky notifications,
+                                                chained actions, rainbow effects, and dynamic content.
+                                            </p>
+                                        </div>
+                                        
+                                        <button name="action_show_sticky_notification" type="object" 
+                                            string="📌 Sticky Notification" 
+                                            class="btn btn-primary"
+                                            help="Shows a notification that stays until manually dismissed" />
+                                        
+                                        <button name="action_show_rainbow_effect" type="object" 
+                                            string="🌈 Rainbow Effect" 
+                                            class="btn btn-success"
+                                            help="Shows a celebration notification with rainbow effect" />
+                                        
+                                        <button name="action_notification_chain" type="object" 
+                                            string="🔄 Chained Action" 
+                                            class="btn btn-info"
+                                            help="Notification followed by automatic navigation" />
+                                        
+                                        <button name="action_show_multi_line_notification" type="object" 
+                                            string="📚 Multi-line HTML" 
+                                            class="btn btn-info"
+                                            help="Shows notification with formatted HTML content" />
+                                    </group>
+                                    
+                                    <group string="Dynamic Notifications">
+                                        <div colspan="2">
+                                            <p class="text-muted">
+                                                Notifications that show dynamic data from the database
+                                                or change based on record state.
+                                            </p>
+                                        </div>
+                                        
+                                        <button name="action_show_counter_notification" type="object" 
+                                            string="📊 Statistics Notification" 
+                                            class="btn btn-secondary"
+                                            help="Shows notification with record counts" />
+                                        
+                                        <button name="action_conditional_notification" type="object" 
+                                            string="🎯 State-based Notification" 
+                                            class="btn btn-secondary"
+                                            help="Different notification based on current record state" />
+                                        
+                                        <button name="action_show_notification_with_links" type="object" 
+                                            string="🔗 With Clickable Links" 
+                                            class="btn btn-info"
+                                            help="Notification containing clickable hyperlinks" />
+                                    </group>
+                                    
+                                    <group string="Window Actions (Popup vs Full Screen)">
+                                        <div colspan="2">
+                                            <p class="text-muted">
+                                                Demonstrate opening records in popup dialogs (target='new') 
+                                                versus full screen (target='current').
+                                            </p>
+                                        </div>
+                                        
+                                        <button name="action_open_record_popup" type="object" 
+                                            string="🪟 Open as Popup" 
+                                            class="btn btn-primary"
+                                            help="Opens current record in a popup dialog (target='new')" />
+                                        
+                                        <button name="action_open_record_fullscreen" type="object" 
+                                            string="🖥️ Open Full Screen" 
+                                            class="btn btn-primary"
+                                            help="Opens current record in full screen (target='current')" />
+                                    </group>
+                                    
+                                    <group string="Notification Properties" col="1">
+                                        <div class="alert alert-info" role="alert">
+                                            <h5><i class="fa fa-info-circle" title="Information"/> Notification Options Reference</h5>
+                                            <ul>
+                                                <li><strong>type:</strong> 'success', 'info', 'warning', or 'danger'</li>
+                                                <li><strong>sticky:</strong> true = stays until dismissed, false = auto-dismiss</li>
+                                                <li><strong>title:</strong> Bold header text (supports emojis)</li>
+                                                <li><strong>message:</strong> Main content (supports HTML)</li>
+                                                <li><strong>next:</strong> Action to perform after notification (navigation, close, etc.)</li>
+                                            </ul>
+                                        </div>
+                                    </group>
+                                </group>
+                            </page>
+                        </notebook>
+
+                        <!-- ACTIONS FOOTER SECTION -->
+                        <footer class="oe_footer">
+                            <!-- Button group for status workflow -->
+                            <group class="oe_button_group">
+                                <button name="action_set_draft" type="object" 
+                                    string="↩ Back to Draft" class="oe_link"
+                                    invisible="state == 'draft'" />
+                                
+                                <button name="action_start_progress" type="object" 
+                                    string="▶ Start Processing" class="btn btn-secondary"
+                                    invisible="state != 'draft'" />
+                                
+                                <button name="action_mark_complete" type="object" 
+                                    string="✓ Mark Complete" class="btn btn-success"
+                                    invisible="state not in ['draft', 'in_progress']" />
+                                
+                                <button name="action_cancel" type="object" 
+                                    string="✗ Cancel" class="btn btn-danger"
+                                    invisible="state == 'cancelled'" />
+                            </group>
+
+                            <!-- Additional action buttons -->
+                            <group class="oe_button_group">
+                                <button name="action_duplicate_record" type="object" 
+                                    string="📋 Duplicate Record" class="oe_link" />
+                                
+                                <button name="action_toggle_checkbox" type="object" 
+                                    string="⚙ Toggle Checkbox" class="oe_link" />
+                                
+                                <button name="action_reset_all_fields" type="object" 
+                                    string="🔄 Reset Fields" class="oe_link" />
+                                
+                                <button name="action_open_related_company" type="object" 
+                                    string="🏢 View Company" class="oe_link"
+                                    invisible="not example_company" />
+                            </group>
+                        </footer>
+                    </sheet>
+
+                    <!-- CHATTER: Messages and Activity -->
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- ========== KANBAN VIEW ========== -->
+        <!-- Card-based view grouped by status -->
+                <!-- ========== KANBAN VIEW ========== -->
+        <!-- Card-based view for visual organization -->
+        <record model="ir.ui.view" id="example_record_kanban_view">
+            <field name="name">Example Record Kanban</field>
+            <field name="model">example.record</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="state" 
+                    class="o_kanban_light" 
+                    quick_create="true"
+                    records_draggable="true"
+                    sample="1">
+                    <field name="id" />
+                    <field name="example_name" />
+                    <field name="state" />
+                    <field name="example_image" />
+                    <field name="example_priority" />
+                    <field name="example_boolean_favorite" />
+                    <field name="example_user" />
+                    <field name="example_company" />
+                    <field name="example_tags" />
+                    <field name="example_progressbar" />
+                    <field name="example_kanban_state" />
+                    
+                    <progressbar field="example_kanban_state" 
+                        colors='{"normal": "success", "blocked": "danger", "done": "muted"}' />
+                    
+                    <templates>
+                        <t t-name="card">
+                            <div class="oe_kanban_card oe_kanban_global_click">
+                                <!-- Top-right corner icons -->
+                                <div class="oe_kanban_top_right">
+                                    <field name="example_priority" widget="priority" />
+                                    <field name="example_boolean_favorite" widget="boolean_favorite" nolabel="1" />
+                                </div>
+                                
+                                <!-- Top-left corner avatar -->
+                                <div class="oe_kanban_top_left">
+                                    <field name="example_image" widget="image" class="oe_kanban_avatar" />
+                                </div>
+                                
+                                <div class="oe_kanban_content">
+                                    <!-- Card title -->
+                                    <h4 class="mt-3">
+                                        <a type="open">
+                                            <field name="example_name" />
+                                        </a>
+                                    </h4>
+                                    
+                                    <!-- Tags -->
+                                    <field name="example_tags" widget="many2many_tags" 
+                                        options="{'color_field': 'color'}" />
+                                    
+                                    <!-- Card details -->
+                                    <div class="mt-2">
+                                        <i class="fa fa-user" title="Assigned User" /> <field name="example_user" />
+                                    </div>
+                                    <div>
+                                        <i class="fa fa-building" title="Company" /> <field name="example_company" />
+                                    </div>
+                                    
+                                    <!-- Progress bar -->
+                                    <div class="mt-2">
+                                        <field name="example_progressbar" widget="progressbar" />
+                                    </div>
+                                    
+                                    <!-- Status indicator -->
+                                    <div class="mt-2">
+                                        <field name="example_kanban_state" widget="state_selection" />
+                                    </div>
+                                </div>
+                                
+                                <!-- Card footer with actions -->
+                                <div class="oe_kanban_footer">
+                                    <div class="oe_kanban_footer_left">
+                                        <span class="badge text-bg-info">
+                                            <field name="state" />
+                                        </span>
+                                    </div>
+                                    <div class="oe_kanban_footer_right">
+                                        <button name="action_mark_complete" type="object" 
+                                            class="btn btn-sm btn-link" 
+                                            title="Complete">
+                                            <i class="fa fa-check" title="Complete" />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- ========== PIVOT/ANALYTICS VIEW ========== -->
+        <!-- Analytical view for data analysis -->
+        <record model="ir.ui.view" id="example_record_pivot_view">
+            <field name="name">Example Record Analysis</field>
+            <field name="model">example.record</field>
+            <field name="arch" type="xml">
+                <pivot string="Example Records Analysis" 
+                    sample="1"
+                    disable_linking="false">
+                    <field name="state" type="row" />
+                    <field name="example_company" type="col" />
+                    <field name="example_integer" type="measure" />
+                    <field name="example_float" type="measure" />
+                    <field name="example_monetary" type="measure" />
+                    <field name="example_progressbar" type="measure" />
+                </pivot>
+            </field>
+        </record>
+
+        <!-- ========== GRAPH/CHART VIEW ========== -->
+        <!-- Visual representation with charts -->
+        <record model="ir.ui.view" id="example_record_graph_view">
+            <field name="name">Example Record Graph</field>
+            <field name="model">example.record</field>
+            <field name="arch" type="xml">
+                <graph string="Example Records Chart" 
+                    type="bar" 
+                    sample="1"
+                    stacked="True"
+                    order="desc">
+                    <field name="state" type="row" />
+                    <field name="example_company" type="col" />
+                    <field name="example_float" type="measure" />
+                    <field name="example_monetary" type="measure" />
+                </graph>
+            </field>
+        </record>
+
+        <!-- ========== CALENDAR VIEW ========== -->
+        <!-- Calendar display based on datetime field -->
+        <record model="ir.ui.view" id="example_record_calendar_view">
+            <field name="name">Example Record Calendar</field>
+            <field name="model">example.record</field>
+            <field name="arch" type="xml">
+                <calendar string="Example Records Calendar" 
+                    date_start="example_datetime"
+                    date_stop="example_deadline"
+                    color="state"
+                    event_open_popup="true"
+                    quick_create="true"
+                    mode="month"
+                    scales="day,week,month,year"
+                    form_view_id="example_record_form_view">
+                    <field name="example_name" />
+                    <field name="example_user" avatar_field="image_128" />
+                    <field name="state" />
+                    <field name="example_priority" />
+                </calendar>
+            </field>
+        </record>
+
+        <!-- ========== MAP VIEW ========== -->
+        <!-- Geographic map view showing records on a map -->
+        <record model="ir.ui.view" id="example_record_map_view">
+            <field name="name">Example Record Map</field>
+            <field name="model">example.record</field>
+            <field name="arch" type="xml">
+                <map res_partner="example_partner" 
+                    string="Example Records Map">
+                </map>
+            </field>
+        </record>
+
+        <!-- ========== GANTT VIEW ========== -->
+        <!-- Project timeline view -->
+        <record model="ir.ui.view" id="example_record_gantt_view">
+            <field name="name">Example Record Gantt</field>
+            <field name="model">example.record</field>
+            <field name="arch" type="xml">
+                <gantt string="Example Records Timeline"
+                    date_start="example_date_start"
+                    date_stop="example_date_end"
+                    default_scale="month"
+                    color="state"
+                    decoration-success="state == 'done'"
+                    decoration-warning="state == 'in_progress'"
+                    decoration-danger="state == 'cancelled'"
+                    sample="1">
+                    <field name="example_name" />
+                    <field name="state" />
+                    <field name="example_user" />
+                    <field name="example_company" />
+                </gantt>
+            </field>
+        </record>
+
+        <!-- ========== COHORT VIEW ========== -->
+        <!-- Cohort analysis view for retention/churn analysis -->
+        <record model="ir.ui.view" id="example_record_cohort_view">
+            <field name="name">Example Record Cohort</field>
+            <field name="model">example.record</field>
+            <field name="arch" type="xml">
+                <cohort string="Example Records Cohort Analysis"
+                    date_start="example_date_start"
+                    date_stop="example_date_end"
+                    interval="week"
+                    mode="retention"
+                    sample="1">
+                    <field name="example_name" />
+                    <field name="state" />
+                </cohort>
+            </field>
+        </record>
+
+    </data>
+</odoo>
