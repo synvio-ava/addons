@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <template id="portal_record_sidebar_inherit" inherit_id="portal.portal_record_sidebar"
-        name="Remove/Replace Powered By Odoo In Portal Sidebar inherit">
+        name="Synvio Branding - Portal Sidebar">
         <xpath expr="//div[contains(@class, 'small text-center text-muted')]" position="replace">
-            <div class="d-none d-lg-block mt-5 small text-center text-muted">
+            <div class="d-none d-lg-block mt-5 small text-center text-muted"
+                t-if="'portal' in modules">
                 <span>Aangeboden door</span>
                 <img src="/synvio_styling/static/src/img/logo.svg" alt="Synvio Logo"
                     style="max-width: 60px; height: auto; vertical-align: middle; margin-left: 5px;" />

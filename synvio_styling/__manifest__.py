@@ -17,7 +17,7 @@
     "category": "Customizations",
     "version": "19.0.1.0",
     "license": "Other proprietary",
-    "depends": ["base", "contacts", "point_of_sale", "website", "mail"],
+    "depends": ["base"],
     "data": [
         "views/website_footer_views.xml",
         "views/mail_template_views.xml",
