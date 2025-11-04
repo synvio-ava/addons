@@ -1,0 +1,61 @@
+/* Override Odoo logo with Synvio logo */
+
+/* Replace logo in navbar/header */
+.o_logo img,
+img[src*="odoo_logo.svg"],
+img.o_logo {
+  content: url("/synvio_styling/static/src/img/logo.svg");
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Fix navbar logo appearance */
+.navbar .o_logo img,
+.navbar .o_menu_brand img {
+  max-width: 100px;
+  height: auto;
+}
+
+/* Override login page logo */
+.o_web_login_container .logo,
+.o_web_login_container img[src*="odoo_logo"] {
+  content: url("/synvio_styling/static/src/img/logo.svg");
+  max-width: 150px;
+  height: auto;
+}
+
+/* Override in menus and sidebars */
+.o_logo {
+  background-image: url("/synvio_styling/static/src/img/logo.svg");
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+/* Fallback for direct SVG references */
+svg[id*="odoo_logo"],
+.odoo-logo {
+  display: none;
+}
+
+/* Home menu background with Synvio logo overlay */
+.o_home_menu_background::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: url("/synvio_styling/static/src/img/Logo_Verticaal.svg");
+  background-size: 30%;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.1;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.o_home_menu_background > * {
+  position: relative;
+  z-index: 2;
+}

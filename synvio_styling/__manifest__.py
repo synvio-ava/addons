@@ -19,12 +19,17 @@
     "license": "Other proprietary",
     "depends": ["base"],
     "data": [
+        "views/favicon_views.xml",
         "views/website_footer_views.xml",
         "views/mail_template_views.xml",
         "views/login_layout_views.xml",
         "views/portal_record_sidebar_views.xml",
     ],
     "assets": {
+        "web.assets_backend": [
+            "synvio_styling/static/src/css/odoo_logo_override.css",
+            "synvio_styling/static/src/js/odoo_logo_patch.js",
+        ],
         "point_of_sale._assets_pos": [
             "synvio_styling/static/src/xml/pos_receipt_views.xml",
         ],
