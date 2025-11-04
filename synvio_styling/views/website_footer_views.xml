@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <template id="web_brand_promotion_message_inherit" inherit_id="web.brand_promotion_message"
         name="Synvio Branding - Website Footer">
