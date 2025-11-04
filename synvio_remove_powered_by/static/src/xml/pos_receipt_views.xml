@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension" t-inherit-priority="10">
+         <xpath expr="//span[contains(., 'Powered by')]" position="replace">
+             <div class="synvio-styling-container" style="text-align: center; margin-top: 10px;">
+                 <p class="synvio-text" style="margin: 0; font-size: 12px; display: flex; align-items: center; justify-content: center;">
+                     <span>Aangeboden door</span>
+                     <img src="/synvio_styling/static/src/img/logo.svg" alt="Synvio Logo" class="synvio-logo" style="max-width: 80px; height: auto;"/>
+                 </p>
+             </div>
+        </xpath>
+    </t>
+</templates>
