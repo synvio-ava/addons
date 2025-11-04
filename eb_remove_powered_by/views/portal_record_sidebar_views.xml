@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="portal_record_sidebar_inherit" inherit_id="portal.portal_record_sidebar" name="Remove/Replace Powered By Odoo In Portal Sidebar inherit">
+        <xpath expr="//div[contains(@class, 'small text-center text-muted')]" position="replace">
+            <div class="d-none d-lg-block mt-5 small text-center text-muted">
+                <t t-set="custom_by_remove" t-value="env['ir.config_parameter'].sudo().get_param('custom.powered_by_remove')"/>
+                <t t-set="custom_by_replace" t-value="env['ir.config_parameter'].sudo().get_param('custom.powered_by_replace')"/>
+                <t t-set="custom_footer_text" t-value="env['ir.config_parameter'].sudo().get_param('custom.powered_by_text')"/>
+                <t t-if="custom_by_remove == 'True'">
+                </t>
+
+                <t t-elif="custom_by_replace == 'True' and custom_footer_text">
+                    <t t-esc="custom_footer_text"/>
+                </t>
+                <t t-else="">
+                    <div class="d-none d-lg-block mt-5 small text-center text-muted">
+                        Powered by
+                        <a target="_blank" href="http://www.odoo.com?utm_source=db&amp;utm_medium=portal" title="odoo">
+                            <img src="/web/static/img/logo.png" alt="Odoo Logo" height="15"/>
+                        </a>
+                    </div>
+                </t>
+            </div>
+        </xpath>
+    </template>
+</odoo>
