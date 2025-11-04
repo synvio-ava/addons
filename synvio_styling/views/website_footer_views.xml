@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="web_brand_promotion_message_inherit" inherit_id="web.brand_promotion_message"
+        name="Synvio Branding - Website Footer">
+        <xpath expr="//t[@t-out]" position="replace">
+            <t t-if="'website' in modules">
+                <t t-set="final_message">Aangeboden door <img
+                        src="/synvio_styling/static/src/img/logo.svg" alt="Synvio Logo"
+                        style="max-width: 60px; height: auto; vertical-align: middle;" /></t>
+                <t t-out="final_message" />
+            </t>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="mail_notification_layout_inherit" inherit_id="mail.mail_notification_layout"
+        name="Synvio Branding - Mail Footer">
+        <xpath expr="//div[@t-if='show_footer' and contains(., 'Powered by')]" position="replace">
+            <div t-if="show_footer and 'mail' in modules" style="color: #555555; font-size:11px;">
+                <tr>
+                    <td align="center" style="min-width: 590px;"> Aangeboden door <img
+                            src="/synvio_styling/static/src/img/logo.svg"
+                            alt="Synvio Logo"
+                            style="max-width: 60px; height: auto; vertical-align: middle; margin-left: 5px;" />
+                        <span
+                            t-if="show_unfollow" id="mail_unfollow"> | <a href="/mail/unfollow"
+                                style="text-decoration:none; color:#555555;">Unfollow</a>
+                        </span>
+                    </td>
+                </tr>
+            </div>
+        </xpath>
+    </template>
+</odoo>
